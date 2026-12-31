@@ -33,3 +33,51 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+  # The riscv-vector-tests as programs for the simulators. They do not depend on
+  # softvector, so they are only built when their build changes, or when GitHub
+  # has deleted the cache (after 7 days without use).
+  vector-test-programs:
+    runs-on: ubuntu-24.04
+    name: riscv-vector-tests programs
+    timeout-minutes: 60
+    env:
+      # riscv-software-src/riscv-isa-sim, which has no current releases
+      SPIKE_COMMIT: 7b0bced84fcb4d562db2ab5f93d563eb174d31dc
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Saves the programs at the end of the job if there were none
+      - name: Look for the programs in the cache
+        id: programs
+        uses: actions/cache@v4
+        with:
+          path: vector-test-programs
+          key: vector-test-programs-${{ hashFiles('test/riscv-vector-tests/build.sh', 'test/riscv-vector-tests/link.ld') }}
+          lookup-only: true
+
+      - name: Install packages
+        if: steps.programs.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            device-tree-compiler golang-go gcc-riscv64-unknown-elf
+
+      # Computes the expected results
+      - name: Build Spike
+        if: steps.programs.outputs.cache-hit != 'true'
+        run: |
+          git init -q /tmp/spike
+          cd /tmp/spike
+          git fetch -q --depth 1 https://github.com/riscv-software-src/riscv-isa-sim.git "$SPIKE_COMMIT"
+          git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1
+          mkdir build
+          cd build
+          ../configure --prefix=/tmp/spike-install
+          make -j "$(nproc)" install
+
+      - name: Build the programs
+        if: steps.programs.outputs.cache-hit != 'true'
+        run: SPIKE_INSTALL=/tmp/spike-install test/riscv-vector-tests/build.sh vector-test-programs
