@@ -50,7 +50,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdint.h>
 #include "softfloat_types.h"
 
-#if defined(__cplusplus) && !defined(__APPLE__)
+/*
+ * Changed for softvector: the rounding mode and the exception flags are only
+ * thread-local with SOFTVECTOR_THREAD_LOCAL (CMake option). In a shared
+ * library, each access to a thread-local variable costs a function call, i.e.
+ * several per element of a floating-point instruction.
+ */
+#if !defined(SOFTVECTOR_THREAD_LOCAL)
+# define THREAD_LOCAL
+#elif defined(__cplusplus) && !defined(__APPLE__)
 # define THREAD_LOCAL thread_local
 #else
 # define THREAD_LOCAL _Thread_local
