@@ -79,6 +79,9 @@ ELSE()
     )
 ENDIF()
 
+# Also for projects that use the C++ headers
+TARGET_COMPILE_FEATURES(${PROJECT_NAME} PUBLIC cxx_std_20)
+
 TARGET_INCLUDE_DIRECTORIES(${PROJECT_NAME} PUBLIC
     include/target/${TARGET_PLATFORM_NAME}
     include/target/${TARGET_PLATFORM_NAME}/${TARGET_NAME}
