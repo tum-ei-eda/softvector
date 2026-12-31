@@ -33,7 +33,7 @@ cd build
 Configure the build system. Replace `<target>` with either `ETISS` or `soft`. Statements in `[ .. ]` are optional:
 
 ```
-cmake .. -DTARGET_NAME=<target> -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX:PATH=`pwd`/installed [-DTEST_BUILD=1]
+cmake .. -DTARGET_NAME=<target> -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX:PATH=`pwd`/installed [-DTEST_BUILD=1] [-DSOFTVECTOR_BUILD_TESTS=ON]
 ```
 
 A project that already contains a softfloat library can use that instead of the bundled one, see `SOFTVECTOR_BUNDLED_SOFTFLOAT` in [CMakeLists.txt](CMakeLists.txt).
@@ -59,6 +59,12 @@ make test
 ```
 
 This tests softvector against a set of 'golden' inputs for the specified target. For RVV `soft` these are pre-configured vector register files and sample memory vectors which are altered by a SoftVector RVV instruction. The output is compared against the expected states specified in the 'golden' file.
+
+With `-DSOFTVECTOR_BUILD_TESTS=ON`, `make test` also runs tests against the specification (`test/target/riscv/vector`), which replace the golden files step by step. They have one suite per chapter of the specification, so far only `vtype`. The program can also be run directly:
+
+```
+./softvector-reference-test [suite ...]
+```
 
 
 ## Licensing and Copyright
