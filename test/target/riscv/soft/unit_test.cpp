@@ -24,7 +24,6 @@
 #include <ctime>
 #include <dirent.h>
 #include <sys/types.h>
-#include <errno.h>
 
 std::string gGoldenDir = "golden/";
 std::string gLogDir = "log/";
@@ -33,17 +32,10 @@ void read_directory(const std::string &name, std::vector<std::string> &v)
 {
     DIR *dirp = opendir(name.c_str());
     struct dirent *dp;
-    std::cout << "test\n";
-    std::cout << "opening " << name.c_str() << "\n";
-    std::cout << dirp << "\n";
-    std::cout << strerror(errno) << "\n";
     while ((dp = readdir(dirp)) != NULL)
     {
-        std::cout << dp->d_name;
-        std::cout << "\n";
         v.push_back(dp->d_name);
     }
-    std::cout << "finish\n";
     closedir(dirp);
 }
 
