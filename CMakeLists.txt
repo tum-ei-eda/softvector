@@ -185,3 +185,18 @@ IF(CMAKE_TESTING_ENABLED AND TEST_BUILD)
 	)
 	TARGET_LINK_LIBRARIES(matrix-test PUBLIC ${PROJECT_NAME})
 ENDIF()
+
+# Tests of the C interface against the specification (test/target/riscv/vector), one test per suite. They replace
+# the tests above step by step.
+OPTION(SOFTVECTOR_BUILD_TESTS "Build the tests against the specification" OFF)
+IF(SOFTVECTOR_BUILD_TESTS)
+    SET(SOFTVECTOR_TEST_DIR test/target/${TARGET_PLATFORM_NAME}/vector)
+    ADD_EXECUTABLE(softvector-reference-test
+        ${SOFTVECTOR_TEST_DIR}/harness.cpp
+        ${SOFTVECTOR_TEST_DIR}/vtype.cpp
+    )
+    TARGET_LINK_LIBRARIES(softvector-reference-test PRIVATE ${PROJECT_NAME})
+    FOREACH(suite vtype)
+        ADD_TEST(NAME softvector.${suite} COMMAND softvector-reference-test ${suite})
+    ENDFOREACH()
+ENDIF()
