@@ -30,6 +30,7 @@ jobs:
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
           -DTEST_BUILD=ON
           -DSOFTVECTOR_BUILD_TESTS=ON
+          -DSOFTVECTOR_BUILD_BENCH=ON
           -DSOFTVECTOR_SHARED=${{ matrix.shared }}
           -DSOFTVECTOR_SANITIZE=${{ matrix.sanitize }}
           -DSOFTVECTOR_BUILD_DOC=OFF

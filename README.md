@@ -68,6 +68,14 @@ With `-DSOFTVECTOR_BUILD_TESTS=ON`, `make test` also runs tests against the spec
 
 `-DSOFTVECTOR_SANITIZE=address,undefined` builds the library and the tests with sanitizers.
 
+## Benchmark
+
+With `-DSOFTVECTOR_BUILD_BENCH=ON`, `svbench` measures the time per call (ns) of instructions of each specification chapter. It only uses the C interface, so it can compare versions of the library:
+
+```
+./svbench [--vlen N] [--lmul 1|2|4] [--rounds N] [filter]
+```
+
 
 ## Licensing and Copyright
 
