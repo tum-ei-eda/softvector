@@ -36,6 +36,8 @@ Configure the build system. Replace `<target>` with either `ETISS` or `soft`. St
 cmake .. -DTARGET_NAME=<target> -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX:PATH=`pwd`/installed [-DTEST_BUILD=1]
 ```
 
+A project that already contains a softfloat library can use that instead of the bundled one, see `SOFTVECTOR_BUNDLED_SOFTFLOAT` in [CMakeLists.txt](CMakeLists.txt).
+
 Build the project:
 
 ```

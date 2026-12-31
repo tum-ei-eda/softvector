@@ -13,6 +13,10 @@ Copyright (c) 2022-2023 Intitute for Complex Systems, Johannes Kepler University
 
 extern "C"
 {
+#ifdef SOFTVECTOR_SOFTFLOAT_EXT_HEADER
+// Berkeley's internals.h needs the platform configuration first
+#include "platform.h"
+#endif
 #include "internals.h"
 #include "specialize.h"
 }
