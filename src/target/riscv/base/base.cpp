@@ -26,7 +26,7 @@ int8_t VTYPE::decode(uint32_t vtype, uint8_t *ta, uint8_t *ma, uint32_t *sew, ui
     *ta = extractTA(vtype);
     *ma = extractMA(vtype);
     *sew = 8 << extractSEW(vtype);
-    *lambda = 1U << (extractLAMBDA(vtype) - 1);
+    *lambda = (1U << extractLAMBDA(vtype)) >> 1; // 0 if not set
 
     uint8_t _flmul = extractLMUL(vtype);
 
