@@ -8,8 +8,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "GCC", cc: gcc, cxx: g++ }
-          - { name: "Clang", cc: clang, cxx: clang++ }
+          - { name: "GCC", cc: gcc, cxx: g++, shared: "ON" }
+          - { name: "Clang", cc: clang, cxx: clang++, shared: "ON" }
+          - { name: "Clang, static library", cc: clang, cxx: clang++, shared: "OFF" }
 
     runs-on: ubuntu-latest
     name: ${{ matrix.name }}
@@ -26,6 +27,7 @@ jobs:
           -DCMAKE_C_COMPILER=${{ matrix.cc }}
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
           -DTEST_BUILD=ON
+          -DSOFTVECTOR_SHARED=${{ matrix.shared }}
           -DSOFTVECTOR_BUILD_DOC=OFF
 
       - name: Build
