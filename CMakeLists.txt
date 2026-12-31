@@ -94,7 +94,7 @@ IF(CMAKE_TESTING_ENABLED AND TEST_BUILD)
         FetchContent_Declare(gtest_srcs
             GIT_REPOSITORY https://github.com/google/googletest.git
             GIT_PROGRESS TRUE
-            GIT_TAG main
+            GIT_TAG 063de7e9578f82b369302001269680b4b1553359 # v1.18.0
         )
         IF(NOT gtest_srcs_POPULATED)
             FetchContent_Populate(gtest_srcs)
