@@ -33,6 +33,10 @@ OPTION(SOFTVECTOR_BUNDLED_SOFTFLOAT "Build and link the bundled (spike) softfloa
 SET(SOFTVECTOR_SOFTFLOAT_TARGET "" CACHE STRING "softfloat target, if SOFTVECTOR_BUNDLED_SOFTFLOAT is OFF")
 SET(SOFTVECTOR_SOFTFLOAT_EXT_HEADER "" CACHE STRING "Header declaring the spike softfloat extensions, if SOFTVECTOR_BUNDLED_SOFTFLOAT is OFF")
 
+# Needed by simulators that run several harts on threads of their own. Slower, and
+# only for the bundled softfloat.
+OPTION(SOFTVECTOR_THREAD_LOCAL "One FP rounding mode and set of exception flags per thread" OFF)
+
 ########### softvector lib ############
 
 IF(WIN32)
@@ -64,6 +68,9 @@ IF(SOFTVECTOR_BUNDLED_SOFTFLOAT)
     MESSAGE(STATUS "softvector: using bundled softfloat")
     ADD_SUBDIRECTORY(lib)
     TARGET_LINK_LIBRARIES(${PROJECT_NAME} PUBLIC sv-sf)
+    IF(SOFTVECTOR_THREAD_LOCAL)
+        TARGET_COMPILE_DEFINITIONS(sv-sf PUBLIC SOFTVECTOR_THREAD_LOCAL)
+    ENDIF()
 ELSE()
     IF(NOT TARGET "${SOFTVECTOR_SOFTFLOAT_TARGET}")
         MESSAGE(FATAL_ERROR "softvector: SOFTVECTOR_BUNDLED_SOFTFLOAT is OFF, but SOFTVECTOR_SOFTFLOAT_TARGET "
