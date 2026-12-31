@@ -49,7 +49,7 @@
 #include "base/base.hpp"
 #include "lsu/lsu.hpp"
 
-#include "softfloat.h"
+#include "arithmetic/softfloat-include.hpp"
 
 /* --- Private structs & enums --- */
 
