@@ -4,7 +4,7 @@ This project targets functional simulation of Vector Processing Units (VPUs). It
 
 Softvector mainly focuses on the RISC-V Vector (RVV) instruction set and was built as a support library for the [Extendable Translating Instruction Set Simulator (ETISS)](https://github.com/tum-ei-eda/etiss).
 
-The CMake project builds a shared library containing generic RISC-V helper/soft functions for the RVV instruction set, i.e. either:
+The CMake project builds a shared library (or a static one with `-DSOFTVECTOR_SHARED=OFF`) containing generic RISC-V helper/soft functions for the RVV instruction set, i.e. either:
 
 - `soft`: A high-level implementation including unit test support for SoftVector verification.
 - `ETISS`: Support functions that allow for more efficient and convenient vector computations to be used with the ETISS.

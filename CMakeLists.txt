@@ -12,13 +12,23 @@ ENDIF()
 STRING(TOLOWER ${TARGET_NAME} TARGET_NAME)
 SET(TARGET_PLATFORM_NAME riscv CACHE STRING "No Target Architecture specified. Assuming softvector for riscv (RVV).")
 
+########### options ##################
+
+OPTION(SOFTVECTOR_SHARED "Build softvector as a shared library (else static)" ON)
+
 ########### softvector lib ############
 
 IF(WIN32)
     SET(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 ENDIF()
 
-ADD_LIBRARY(${PROJECT_NAME} SHARED
+IF(SOFTVECTOR_SHARED)
+    SET(SOFTVECTOR_LIBRARY_TYPE SHARED)
+ELSE()
+    SET(SOFTVECTOR_LIBRARY_TYPE STATIC)
+ENDIF()
+
+ADD_LIBRARY(${PROJECT_NAME} ${SOFTVECTOR_LIBRARY_TYPE}
     src/target/${TARGET_PLATFORM_NAME}/softvector.cpp
     src/target/${TARGET_PLATFORM_NAME}/softmatrix.cpp
     src/vpu/softvector-element.cpp
