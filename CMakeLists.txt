@@ -37,6 +37,9 @@ SET(SOFTVECTOR_SOFTFLOAT_EXT_HEADER "" CACHE STRING "Header declaring the spike 
 # only for the bundled softfloat.
 OPTION(SOFTVECTOR_THREAD_LOCAL "One FP rounding mode and set of exception flags per thread" OFF)
 
+# For the library and everything that links it (the tests), not for softfloat
+SET(SOFTVECTOR_SANITIZE "" CACHE STRING "Build with -fsanitize=<value>, e.g. address,undefined")
+
 ########### softvector lib ############
 
 IF(WIN32)
@@ -60,6 +63,13 @@ ADD_LIBRARY(${PROJECT_NAME} ${SOFTVECTOR_LIBRARY_TYPE}
     src/target/${TARGET_PLATFORM_NAME}/arithmetic/softfloat-extension.cpp
     ${TARGET_SRCS}
 )
+
+IF(SOFTVECTOR_SANITIZE)
+    TARGET_COMPILE_OPTIONS(${PROJECT_NAME} PUBLIC
+        -fsanitize=${SOFTVECTOR_SANITIZE} -fno-sanitize-recover=all -fno-omit-frame-pointer
+    )
+    TARGET_LINK_OPTIONS(${PROJECT_NAME} PUBLIC -fsanitize=${SOFTVECTOR_SANITIZE})
+ENDIF()
 
 # SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -fstrict-aliasing -Werror")
 SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -Ofast")

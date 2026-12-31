@@ -66,6 +66,8 @@ With `-DSOFTVECTOR_BUILD_TESTS=ON`, `make test` also runs tests against the spec
 ./softvector-reference-test [suite ...]
 ```
 
+`-DSOFTVECTOR_SANITIZE=address,undefined` builds the library and the tests with sanitizers.
+
 
 ## Licensing and Copyright
 

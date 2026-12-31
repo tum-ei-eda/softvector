@@ -8,9 +8,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "GCC", cc: gcc, cxx: g++, shared: "ON" }
-          - { name: "Clang", cc: clang, cxx: clang++, shared: "ON" }
-          - { name: "Clang, static library", cc: clang, cxx: clang++, shared: "OFF" }
+          - { name: "GCC", cc: gcc, cxx: g++, shared: "ON", build_type: Release }
+          - { name: "Clang", cc: clang, cxx: clang++, shared: "ON", build_type: Release }
+          - { name: "Clang, static library", cc: clang, cxx: clang++, shared: "OFF", build_type: Release }
+          # Out-of-bounds accesses and undefined behavior fail the tests
+          - { name: "Clang, sanitizers", cc: clang, cxx: clang++, shared: "ON", build_type: RelWithDebInfo, sanitize: "address,undefined" }
 
     runs-on: ubuntu-latest
     name: ${{ matrix.name }}
@@ -23,12 +25,13 @@ jobs:
       - name: Configure
         run: >
           cmake -S . -B build
-          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
           -DCMAKE_C_COMPILER=${{ matrix.cc }}
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
           -DTEST_BUILD=ON
           -DSOFTVECTOR_BUILD_TESTS=ON
           -DSOFTVECTOR_SHARED=${{ matrix.shared }}
+          -DSOFTVECTOR_SANITIZE=${{ matrix.sanitize }}
           -DSOFTVECTOR_BUILD_DOC=OFF
 
       - name: Build
