@@ -210,3 +210,13 @@ IF(SOFTVECTOR_BUILD_TESTS)
         ADD_TEST(NAME softvector.${suite} COMMAND softvector-reference-test ${suite})
     ENDFOREACH()
 ENDIF()
+
+########### BENCHMARK ###############
+
+OPTION(SOFTVECTOR_BUILD_BENCH "Build the benchmark svbench" OFF)
+IF(SOFTVECTOR_BUILD_BENCH)
+    ADD_EXECUTABLE(svbench benchmark/bench.cpp)
+    TARGET_LINK_LIBRARIES(svbench PRIVATE ${PROJECT_NAME})
+    # Only that it runs
+    ADD_TEST(NAME softvector.bench COMMAND svbench --rounds 1)
+ENDIF()
