@@ -60,7 +60,7 @@ make test
 
 This tests softvector against a set of 'golden' inputs for the specified target. For RVV `soft` these are pre-configured vector register files and sample memory vectors which are altered by a SoftVector RVV instruction. The output is compared against the expected states specified in the 'golden' file.
 
-With `-DSOFTVECTOR_BUILD_TESTS=ON`, `make test` also runs tests against the specification (`test/target/riscv/vector`), which replace the golden files step by step. They have one suite per chapter of the specification, so far only `vtype`. The program can also be run directly:
+With `-DSOFTVECTOR_BUILD_TESTS=ON`, `make test` also runs tests against the specification (`test/target/riscv/vector`), which replace the golden files step by step. They have one suite per chapter of the specification, so far `vtype` and `load_store`. The program can also be run directly:
 
 ```
 ./softvector-reference-test [--seed N] [--iterations N] [suite ...]

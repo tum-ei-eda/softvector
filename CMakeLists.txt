@@ -204,9 +204,10 @@ IF(SOFTVECTOR_BUILD_TESTS)
     ADD_EXECUTABLE(softvector-reference-test
         ${SOFTVECTOR_TEST_DIR}/harness.cpp
         ${SOFTVECTOR_TEST_DIR}/vtype.cpp
+        ${SOFTVECTOR_TEST_DIR}/load_store.cpp
     )
     TARGET_LINK_LIBRARIES(softvector-reference-test PRIVATE ${PROJECT_NAME})
-    FOREACH(suite vtype)
+    FOREACH(suite vtype load_store)
         ADD_TEST(NAME softvector.${suite} COMMAND softvector-reference-test ${suite})
     ENDFOREACH()
 ENDIF()

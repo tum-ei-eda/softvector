@@ -48,6 +48,7 @@ struct Suite
 
 constexpr std::array suites{
     Suite{ "vtype", test_vtype },
+    Suite{ "load_store", test_load_store },
 };
 
 } // namespace

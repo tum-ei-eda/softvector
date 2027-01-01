@@ -103,3 +103,4 @@ void compare(std::string const &name, Config const &config, std::string const &d
 
 // One suite per chapter of the specification
 void test_vtype();
+void test_load_store();
