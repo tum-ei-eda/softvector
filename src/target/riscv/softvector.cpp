@@ -49,6 +49,13 @@
 
 #include "arithmetic/softfloat-include.hpp"
 
+/**
+ * For a static_assert in a template branch that must not be used. Before GCC 13,
+ * static_assert(false) is an error even if the branch is never instantiated.
+ */
+template <typename>
+inline constexpr bool always_false = false;
+
 /* --- Private structs & enums --- */
 
 enum class SignType
@@ -291,7 +298,7 @@ union PointerPunner
         }
         else
         {
-            static_assert(false, "Illegal Type");
+            static_assert(always_false<T>, "Illegal Type");
         }
     }
 };
@@ -2448,7 +2455,7 @@ inline constexpr void reduce_iterate(void *const vector_field, uint16_t const vs
         }
         else
         {
-            static_assert(false, "Invalid operation for reduce");
+            static_assert(always_false<OpType>, "Invalid operation for reduce");
         }
     }
     vector_elements[vd_base] = reduction_accumulator;
@@ -2491,7 +2498,7 @@ inline constexpr void widening_reduce_iterate(void *const vector_field, uint16_t
         }
         else
         {
-            static_assert(false, "Invalid operation for widening reduce");
+            static_assert(always_false<OpType>, "Invalid operation for widening reduce");
         }
     }
     wide_elements[vd_base] = reduction_accumulator;
@@ -2615,7 +2622,7 @@ inline constexpr void vv_iterate(void *const vector_field, uint16_t const vstart
         }
         else
         {
-            static_assert(false, "Invalid operation for vv");
+            static_assert(always_false<OpType>, "Invalid operation for vv");
         }
     }
 }
@@ -2667,7 +2674,7 @@ inline constexpr void widening_vv_iterate(void *const vector_field, uint16_t con
         }
         else
         {
-            static_assert(false, "Invalid operation for widening vv");
+            static_assert(always_false<OpType>, "Invalid operation for widening vv");
         }
     }
 }
@@ -2705,7 +2712,7 @@ inline constexpr void widening_wv_iterate(void *const vector_field, uint16_t con
         }
         else
         {
-            static_assert(false, "Invalid operation for widening wx (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for widening wx (or not implemented)");
         }
     }
 }
@@ -2739,7 +2746,7 @@ inline constexpr void narrowing_wv_iterate(void *const vector_field, uint16_t co
         }
         else
         {
-            static_assert(false, "Invalid operation for narrowing wv (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for narrowing wv (or not implemented)");
         }
     }
 }
@@ -2772,7 +2779,7 @@ inline constexpr void narrowing_wxi_iterate(void *const vector_field, uint16_t c
         }
         else
         {
-            static_assert(false, "Invalid operation for narrowing wxi (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for narrowing wxi (or not implemented)");
         }
     }
 }
@@ -2887,7 +2894,7 @@ inline constexpr void vxi_iterate(void *const vector_field, uint16_t const vstar
         }
         else
         {
-            static_assert(false, "Invalid operation for vxi (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for vxi (or not implemented)");
         }
     }
 }
@@ -2933,7 +2940,7 @@ inline constexpr void widening_vx_iterate(void *const vector_field, uint16_t con
         }
         else
         {
-            static_assert(false, "Invalid operation for widening vx");
+            static_assert(always_false<OpType>, "Invalid operation for widening vx");
         }
     }
 }
@@ -2970,7 +2977,7 @@ inline constexpr void widening_wx_iterate(void *const vector_field, uint16_t con
         }
         else
         {
-            static_assert(false, "Invalid operation for widening wx");
+            static_assert(always_false<OpType>, "Invalid operation for widening wx");
         }
     }
 }
@@ -3022,7 +3029,7 @@ inline constexpr void unary_iterate(void *const vector_field, uint16_t const vst
         }
         else
         {
-            static_assert(false, "Invalid operation for unary");
+            static_assert(always_false<OpType>, "Invalid operation for unary");
         }
     }
 }
@@ -3121,7 +3128,7 @@ inline constexpr bool sat_vv_iterate(void *const vector_field, uint16_t const vs
         }
         else
         {
-            static_assert(false, "Invalid operation for sat vv (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for sat vv (or not implemented)");
         }
     }
     return sat;
@@ -3160,7 +3167,7 @@ inline constexpr bool narrowing_sat_wv_iterate(void *const vector_field, uint16_
         }
         else
         {
-            static_assert(false, "Invalid operation for narrowing sat vv (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for narrowing sat vv (or not implemented)");
         }
     }
     return sat;
@@ -3207,7 +3214,7 @@ inline constexpr bool sat_vxi_iterate(void *const vector_field, uint16_t const v
         }
         else
         {
-            static_assert(false, "Invalid operation for sat vv (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for sat vv (or not implemented)");
         }
     }
     return sat;
@@ -3246,7 +3253,7 @@ inline constexpr bool narrowing_sat_wxi_iterate(void *const vector_field, uint16
         }
         else
         {
-            static_assert(false, "Invalid operation for narrowing sat vxi (or not implemented)");
+            static_assert(always_false<OpType>, "Invalid operation for narrowing sat vxi (or not implemented)");
         }
     }
     return sat;
@@ -3914,7 +3921,8 @@ inline constexpr void dispatch_iterate_v_unary(void *const vector_field, uint16_
     }
 }
 
-int8_t vtype_decode(uint32_t const vtype, uint8_t *ta, uint8_t *ma, uint32_t *sew, uint8_t *z_lmul, uint8_t *n_lmul, uint8_t *lambda)
+int8_t vtype_decode(uint32_t const vtype, uint8_t *ta, uint8_t *ma, uint32_t *sew, uint8_t *z_lmul, uint8_t *n_lmul,
+                    uint8_t *lambda)
 {
     return (VTYPE::decode(vtype, ta, ma, sew, z_lmul, n_lmul, lambda));
 }
