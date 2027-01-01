@@ -9,12 +9,14 @@ jobs:
       matrix:
         include:
           - { name: "GCC", cc: gcc, cxx: g++, shared: "ON", build_type: Release }
+          # The compiler of the CI of ETISS
+          - { name: "GCC 11", os: ubuntu-22.04, cc: gcc-11, cxx: g++-11, shared: "ON", build_type: Release }
           - { name: "Clang", cc: clang, cxx: clang++, shared: "ON", build_type: Release }
           - { name: "Clang, static library", cc: clang, cxx: clang++, shared: "OFF", build_type: Release }
           # Out-of-bounds accesses and undefined behavior fail the tests
           - { name: "Clang, sanitizers", cc: clang, cxx: clang++, shared: "ON", build_type: RelWithDebInfo, sanitize: "address,undefined" }
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     name: ${{ matrix.name }}
 
     steps:
