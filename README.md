@@ -76,6 +76,12 @@ With `-DSOFTVECTOR_BUILD_BENCH=ON`, `svbench` measures the time per call (ns) of
 ./svbench [--vlen N] [--lmul 1|2|4] [--rounds N] [filter]
 ```
 
+`benchmark/compare.py` runs the benchmarks of two builds alternately and prints the differences. Options of `svbench` are passed on:
+
+```
+benchmark/compare.py <old build>/svbench <new build>/svbench [--runs N] [--threshold PERCENT] [--all]
+```
+
 
 ## Licensing and Copyright
 
