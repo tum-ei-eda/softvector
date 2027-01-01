@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //////////////////////////////////////////////////////////////////////////////////////
 /// \file load_store.cpp
-/// \brief The loads and stores (VLSU), with access faults
+/// \brief The loads and stores: VLSU, with access faults, and the C interface
 //////////////////////////////////////////////////////////////////////////////////////
 
 #include "harness.hpp"
@@ -14,6 +14,8 @@
 #include <functional>
 #include <string>
 #include <vector>
+
+#include "softvector.h"
 
 #include "lsu/lsu.hpp"
 
@@ -201,6 +203,98 @@ void run(bool const load, bool const indexed)
     }
 }
 
+// --- C interface --- //
+
+// The operands besides the configuration
+struct Operands
+{
+    uint8_t *memory;
+    uint16_t eew;
+    uint8_t nf;
+    uint8_t vd;
+    uint64_t base;
+    int16_t stride;
+};
+
+struct Instruction
+{
+    char const *name;
+    bool load;
+    bool segment;
+    bool strided;
+    uint8_t (*call)(void *v, Config const &c, Operands const &o);
+};
+
+// clang-format off
+#define SV_CALL(f, ...) [](void *v, Config const &c, Operands const &o) { return f(v, o.memory, c.vtype(), c.vm(), o.eew, __VA_ARGS__); }
+constexpr std::array instructions{
+    Instruction{ "vload_encoded_unitstride", true, false, false, SV_CALL(vload_encoded_unitstride, o.vd, c.vstart, c.vlen, c.vl, o.base) },
+    Instruction{ "vload_encoded_stride", true, false, true, SV_CALL(vload_encoded_stride, o.vd, c.vstart, c.vlen, c.vl, o.base, o.stride) },
+    Instruction{ "vload_segment_unitstride", true, true, false, SV_CALL(vload_segment_unitstride, o.nf, o.vd, c.vstart, c.vlen, c.vl, o.base) },
+    Instruction{ "vload_segment_stride", true, true, true, SV_CALL(vload_segment_stride, o.nf, o.vd, c.vstart, c.vlen, c.vl, o.base, o.stride) },
+    Instruction{ "vstore_encoded_unitstride", false, false, false, SV_CALL(vstore_encoded_unitstride, o.vd, c.vstart, c.vlen, c.vl, o.base) },
+    Instruction{ "vstore_encoded_stride", false, false, true, SV_CALL(vstore_encoded_stride, o.vd, c.vstart, c.vlen, c.vl, o.base, o.stride) },
+    Instruction{ "vstore_segment_unitstride", false, true, false, SV_CALL(vstore_segment_unitstride, o.nf, o.vd, c.vstart, c.vlen, c.vl, o.base) },
+    Instruction{ "vstore_segment_stride", false, true, true, SV_CALL(vstore_segment_stride, o.nf, o.vd, c.vstart, c.vlen, c.vl, o.base, o.stride) },
+};
+#undef SV_CALL
+// clang-format on
+
+void run(Instruction const &instruction)
+{
+    Memory memory{ .bytes = std::vector<uint8_t>(memory_size) };
+    std::generate(memory.bytes.begin(), memory.bytes.end(), [] { return static_cast<uint8_t>(rng.next()); });
+
+    for (unsigned iteration = 0; iteration < iterations; ++iteration)
+    {
+        auto config = random_config();
+        auto const eew = rng.pick(std::array{ 8U, 16U, 32U, 64U });
+        int const emul_log2 = config.lmul_log2 + std::countr_zero(eew) - std::countr_zero(config.sew);
+        auto const registers = group_registers(emul_log2);
+        auto const nf = instruction.segment ? 1 + static_cast<unsigned>(rng.below(8)) : 1;
+        // Aligned, as the library leaves that check to the caller, but the last fields may be past v31
+        auto const vd = static_cast<unsigned>(rng.below(((n_registers - 1) / registers) + 1)) * registers;
+        bool const legal =
+            emul_log2 >= -3 && emul_log2 <= 3 && nf * registers <= 8 && vd + (nf * registers) <= n_registers;
+        if (vd == 0)
+        {
+            config.masked = false; // v0 cannot be the mask and the destination
+        }
+        auto const segment_bytes = static_cast<int64_t>(nf) * (eew / 8);
+        auto const stride = instruction.strided
+                                ? static_cast<int64_t>(rng.below((6 * segment_bytes) + 1)) - (3 * segment_bytes)
+                                : segment_bytes;
+        auto const base = memory_middle + rng.below(64);
+
+        Machine const before(config.vlen);
+        Machine expected = before;
+        Memory expected_memory = memory;
+        expected.ret = legal ? 0 : 1;
+        if (legal)
+        {
+            reference(
+                instruction.load, config, { .vd = vd, .nf = nf, .registers = registers }, eew / 8, [&](uint32_t const i)
+                { return base + static_cast<uint64_t>(int64_t{ i } * stride); }, expected, expected_memory);
+        }
+
+        Machine actual = before;
+        Memory actual_memory = memory;
+        actual.ret = instruction.call(actual.v.data(), config,
+                                      { .memory = actual_memory.bytes.data(),
+                                        .eew = static_cast<uint16_t>(eew),
+                                        .nf = static_cast<uint8_t>(nf),
+                                        .vd = static_cast<uint8_t>(vd),
+                                        .base = base,
+                                        .stride = static_cast<int16_t>(stride) });
+
+        auto const detail = "eew=" + std::to_string(eew) + " nf=" + std::to_string(nf) + " vd=v" + std::to_string(vd) +
+                            " stride=" + std::to_string(stride);
+        compare(instruction.name, config, detail, actual, expected);
+        check(instruction.name, actual_memory.bytes == expected_memory.bytes,
+              config.describe() + " [" + detail + "]: memory");
+    }
+}
+
 } // namespace
 
 void test_load_store()
@@ -215,4 +309,8 @@ void test_load_store()
           VLSU::field_registers(32, 8, 2, 1) == 8 && VLSU::field_registers(8, 64, 8, 1) == 1 &&
               VLSU::field_registers(16, 16, 1, 8) == 1,
           "");
+    for (auto const &instruction : instructions)
+    {
+        run(instruction);
+    }
 }

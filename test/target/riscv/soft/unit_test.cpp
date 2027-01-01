@@ -157,64 +157,6 @@ class Cvstore_encoded_strideTest : public ::testing::Test
     }
 };
 
-class Cvload_segment_unitstrideTest : public ::testing::Test
-{
-  public:
-    std::vector<Cvload_segment_unitstride *> cases;
-    Cvload_segment_unitstrideTest(void)
-    {
-
-        std::vector<std::string> golden_files;
-        std::vector<std::string> case_files;
-
-        read_directory(gGoldenDir.c_str(), golden_files);
-        for (auto &_f : golden_files)
-        {
-            if (_f.find("vload_segment_unitstride") != std::string::npos)
-            {
-                std::string fp = gGoldenDir + _f;
-                cases.push_back(new Cvload_segment_unitstride(fp));
-            }
-        }
-    }
-    virtual ~Cvload_segment_unitstrideTest(void)
-    {
-        for (auto &_case : cases)
-        {
-            delete _case;
-        }
-    }
-};
-
-class Cvstore_segment_unitstrideTest : public ::testing::Test
-{
-  public:
-    std::vector<Cvstore_segment_unitstride *> cases;
-    Cvstore_segment_unitstrideTest(void)
-    {
-
-        std::vector<std::string> golden_files;
-        std::vector<std::string> case_files;
-
-        read_directory(gGoldenDir.c_str(), golden_files);
-        for (auto &_f : golden_files)
-        {
-            if (_f.find("vstore_segment_unitstride") != std::string::npos)
-            {
-                std::string fp = gGoldenDir + _f;
-                cases.push_back(new Cvstore_segment_unitstride(fp));
-            }
-        }
-    }
-    virtual ~Cvstore_segment_unitstrideTest(void)
-    {
-        for (auto &_case : cases)
-        {
-            delete _case;
-        }
-    }
-};
-
 class Cvload_segment_strideTest : public ::testing::Test
 {
   public:
@@ -1289,24 +1231,6 @@ TEST_F(Cvload_encoded_strideTest, VariousTestCases)
 }
 
 TEST_F(Cvstore_encoded_strideTest, VariousTestCases)
-{
-
-    for (auto &_case : cases)
-    {
-        EXPECT_EQ(_case->compare_return, 0) << "Fail at golden compare " << _case->identity;
-    }
-}
-
-TEST_F(Cvload_segment_unitstrideTest, VariousTestCases)
-{
-
-    for (auto &_case : cases)
-    {
-        EXPECT_EQ(_case->compare_return, 0) << "Fail at golden compare " << _case->identity;
-    }
-}
-
-TEST_F(Cvstore_segment_unitstrideTest, VariousTestCases)
 {
 
     for (auto &_case : cases)

@@ -55,6 +55,7 @@ ENDIF()
 ADD_LIBRARY(${PROJECT_NAME} ${SOFTVECTOR_LIBRARY_TYPE}
     src/target/${TARGET_PLATFORM_NAME}/softvector.cpp
     src/target/${TARGET_PLATFORM_NAME}/softmatrix.cpp
+    src/target/${TARGET_PLATFORM_NAME}/vector/load_store.cpp
     src/vpu/softvector-element.cpp
     src/vpu/softvector-vector.cpp
     src/vpu/softvector-register.cpp
