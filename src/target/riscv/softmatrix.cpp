@@ -383,84 +383,53 @@ uint32_t tile_reg_idx(uint32_t i, uint32_t LMUL, uint8_t lambda, uint32_t elems_
     return regoff * elems_per_reg + elementoff;
 }
 
-uint8_t vmtl_v(void *const vector_field, uint8_t *const memory, uint32_t const vtype, uint8_t pVm, uint16_t const vd, uint8_t const Llambda,
-                            uint32_t const ld, uint32_t vstart, uint32_t const vlen, uint32_t const vl)
+// Both directions of vmtl.v and vmts.v. Each line of the tile (lambda * LMUL elements) is contiguous in memory, and
+// the lines are ld elements apart. In the registers, every register of the group holds lambda elements of a line.
+template <VLSU::Direction Dir>
+static auto tile_access(void *const vector_field, uint8_t *const memory, uint32_t const vtype, uint8_t const vm,
+                        uint16_t const reg, uint8_t const Llambda, uint32_t const ld, uint32_t const vstart,
+                        uint32_t const vlen, uint32_t const vl) -> uint8_t
 {
     auto const vtype_decoded = decode_matrix_vtype(vtype);
     auto const effective_lambda = Llambda == 0 ? vtype_decoded.lambda : 1U << ((Llambda & 0b111) - 1);
     auto const linesize = vtype_decoded.lmul * effective_lambda;
-    
     auto const effective_ld = ld == 0 ? linesize : ld;
+    auto const sew_bytes = vtype_decoded.sew / 8;
     auto const elems_per_reg = vlen / vtype_decoded.sew;
-    
-    if (effective_lambda == 0) return (1);
-    if (vl % linesize != 0) return (1);
 
-
-    uint8_t *VectorRegField;
-
-    VectorRegField = static_cast<uint8_t *>(vector_field);
-
-    std::function<void(std::size_t, uint8_t *, std::size_t)> f_readMem =
-        [memory, vtype_decoded, linesize, effective_ld](std::size_t addr, uint8_t *buff, std::size_t len)
+    if (effective_lambda == 0 || vl % linesize != 0)
     {
-        const auto base_addr = (vtype_decoded.sew / 8) * ((addr / linesize) * effective_ld + addr % linesize);
-        for (std::size_t i = 0; i < len; ++i){
-            buff[i] = memory[base_addr + i];
+        return 1;
+    }
+    if (reg % vtype_decoded.lmul != 0)
+    {
+        return 0; // TODO: illegal, but reported as success
+    }
+
+    auto *const registers = static_cast<uint8_t *>(vector_field);
+    auto *const group = registers + (size_t{ reg } * (vlen / 8));
+    VLSU::RawMemory raw{ .memory = memory };
+    for (uint32_t i = vstart; i < vl; ++i)
+    {
+        auto const element = tile_reg_idx(i, vtype_decoded.lmul, effective_lambda, elems_per_reg);
+        if (vm == 0 && ((registers[element / 8] >> (element % 8)) & 1U) == 0)
+        {
+            continue;
         }
-    };
-
-    std::function<size_t(size_t)> f_indexcalc = [vtype_decoded, effective_lambda, elems_per_reg](size_t index)
-    {
-        return tile_reg_idx(index, vtype_decoded.lmul, effective_lambda, elems_per_reg);
-    };
-
-    VLSU::load_eew_indexcalc(f_readMem, f_indexcalc, VectorRegField, vtype_decoded.lmul, 1, vtype_decoded.sew / 8, vl, vlen / 8, vd, 0, vstart, pVm, 1);
-
-    return (0);
+        auto const address = ((uint64_t{ i / linesize } * effective_ld) + (i % linesize)) * sew_bytes;
+        VLSU::detail::transfer<Dir>(raw, address, group + (size_t{ element } * sew_bytes), sew_bytes);
+    }
+    return 0;
 }
 
-uint8_t vmts_v(void *const vector_field, uint8_t *const memory, uint32_t const vtype, uint8_t pVm, uint16_t const vs, uint8_t const Llambda,
-                            uint32_t const ld, uint32_t vstart, uint32_t const vlen, uint32_t const vl)
+uint8_t vmtl_v(void *const vector_field, uint8_t *const memory, uint32_t const vtype, uint8_t pVm, uint16_t const vd,
+               uint8_t const Llambda, uint32_t const ld, uint32_t vstart, uint32_t const vlen, uint32_t const vl)
 {
-    /* This implementations is slightly cursed. 
-    It used the VLSU ONLY for masking calculations. The
-    actual buffer that the vlsu provides is not used.
-    Instead, the lambda function directly accesses the memory from this scope.
-    This is done to avoid indexing nightmares of the buffer ptr of the vlsu.
-    There probably exists a better implementation, for example,
-    by not using the vlsu at all. However, then the masking
-    operations would be duplicated.*/
-    auto const vtype_decoded = decode_matrix_vtype(vtype);
-    auto const effective_lambda = Llambda == 0 ? vtype_decoded.lambda : 1U << ((Llambda & 0b111) - 1);
-    auto const linesize = vtype_decoded.lmul * effective_lambda;
-    
-    auto const effective_ld = ld == 0 ? linesize : ld;
-    auto const elems_per_reg = vlen / vtype_decoded.sew;
-    
-    if (effective_lambda == 0) return (1);
-    if (vl % linesize != 0) return (1);
+    return tile_access<VLSU::Direction::Load>(vector_field, memory, vtype, pVm, vd, Llambda, ld, vstart, vlen, vl);
+}
 
-
-    uint8_t *VectorRegField;
-
-    VectorRegField = static_cast<uint8_t *>(vector_field);
-
-    std::function<void(std::size_t, uint8_t *, std::size_t)> f_writeMem =
-        [memory, vtype_decoded, linesize, effective_ld](std::size_t addr, uint8_t *buff, std::size_t len)
-    {
-        const auto base_addr = (vtype_decoded.sew / 8) * ((addr / linesize) * effective_ld + addr % linesize);
-        for (std::size_t i = 0; i < len; ++i){
-            memory[base_addr + i] = buff[i];
-        }
-    };
-
-    std::function<size_t(size_t)> f_indexcalc = [vtype_decoded, effective_lambda, elems_per_reg](size_t index)
-    {
-        return tile_reg_idx(index, vtype_decoded.lmul, effective_lambda, elems_per_reg);
-    };
-
-    VLSU::store_eew_indexcalc(f_writeMem, f_indexcalc, VectorRegField, vtype_decoded.lmul, 1, vtype_decoded.sew / 8, vl, vlen / 8, vs, 0, vstart, pVm, 1);
-
-    return (0);
+uint8_t vmts_v(void *const vector_field, uint8_t *const memory, uint32_t const vtype, uint8_t pVm, uint16_t const vs,
+               uint8_t const Llambda, uint32_t const ld, uint32_t vstart, uint32_t const vlen, uint32_t const vl)
+{
+    return tile_access<VLSU::Direction::Store>(vector_field, memory, vtype, pVm, vs, Llambda, ld, vstart, vlen, vl);
 }
