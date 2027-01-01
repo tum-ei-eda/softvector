@@ -63,7 +63,7 @@ This tests softvector against a set of 'golden' inputs for the specified target.
 With `-DSOFTVECTOR_BUILD_TESTS=ON`, `make test` also runs tests against the specification (`test/target/riscv/vector`), which replace the golden files step by step. They have one suite per chapter of the specification, so far only `vtype`. The program can also be run directly:
 
 ```
-./softvector-reference-test [suite ...]
+./softvector-reference-test [--seed N] [--iterations N] [suite ...]
 ```
 
 `-DSOFTVECTOR_SANITIZE=address,undefined` builds the library and the tests with sanitizers.
